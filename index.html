@@ -395,12 +395,6 @@
             <span>העתקת הקישור</span>
           </button>
         </div>
-        <div class="buttons">
-          <a class="btn secondary" id="open-regular" href="https://wa.me/">
-            <span>פתיחה רגילה (בלי בחירת אפליקציה)</span>
-          </a>
-        </div>
-        <p class="hint" style="margin-top:10px">אם פתיחה עם בחירת אפליקציה לא עובדת, הכפתור הזה פותח את הקישור כמו קודם, והמכשיר מחליט לאיזה וואטסאפ.</p>
       </section>
     </main>
     <div class="chooser-backdrop" id="chooser-backdrop">
@@ -456,7 +450,6 @@
         var linkPreview = document.getElementById("link-preview");
         var linkNote = document.getElementById("link-note");
         var openLink = document.getElementById("open-link");
-        var openRegular = document.getElementById("open-regular");
         var currentLink = "https://wa.me/";
         var currentDigits = "";
         var currentText = "";
@@ -473,7 +466,6 @@
           if (text) currentLink += "?text=" + encodeURIComponent(text);
 
           linkPreview.textContent = currentLink;
-          if (openRegular) openRegular.href = currentLink;
           linkNote.classList.toggle("show", digits === "" && text !== "");
         }
 
