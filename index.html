@@ -563,7 +563,21 @@
     </script>
     <script>
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        var hadController = !!navigator.serviceWorker.controller;
+        var refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadController || refreshing) return;
+          var phone = document.getElementById('phone');
+          var message = document.getElementById('message');
+          if ((phone && phone.value) || (message && message.value)) return;
+          refreshing = true;
+          window.location.reload();
+        });
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js')
+            .then(function (reg) { return reg.update(); })
+            .catch(function () {});
+        });
       }
     </script>
   </body>
