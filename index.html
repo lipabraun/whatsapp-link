@@ -253,6 +253,92 @@
         outline-offset: 2px;
       }
 
+
+      .pref-label { margin-top: 22px; }
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+        background: var(--field);
+        border: 1.5px solid var(--line);
+        border-radius: 16px;
+        padding: 6px;
+      }
+      .segmented button {
+        flex: none;
+        min-height: 64px;
+        padding: 10px 6px;
+        font-size: 17px;
+        line-height: 1.3;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .segmented button[aria-checked="true"] {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      @media (max-width: 560px) {
+        .segmented { grid-template-columns: 1fr; }
+        .segmented button { min-height: 58px; font-size: 18px; }
+      }
+
+      .chooser-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 20, 15, 0.55);
+        z-index: 50;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 16px;
+      }
+      .chooser-backdrop.show { display: flex; }
+      .chooser {
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        width: 100%;
+        max-width: 560px;
+        padding: 24px 22px 22px;
+      }
+      .chooser h2 {
+        margin: 0 0 18px;
+        font-size: 24px;
+        font-weight: 800;
+        text-align: center;
+      }
+      .chooser .big-choice {
+        width: 100%;
+        min-height: 76px;
+        font-size: 22px;
+        margin-top: 12px;
+      }
+      .remember {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 2px 4px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        min-height: 52px;
+      }
+      .remember input {
+        width: 30px;
+        height: 30px;
+        flex: none;
+        accent-color: var(--accent);
+      }
+      .chooser .cancel {
+        width: 100%;
+        margin-top: 14px;
+        border-color: var(--line);
+        color: var(--muted);
+      }
+
       .sr-only {
         position: absolute;
         width: 1px; height: 1px;
@@ -292,11 +378,18 @@
         <div class="link-preview" id="link-preview" aria-live="polite"></div>
         <p class="link-note" id="link-note">הקישור בלי מספר — בפתיחה וואטסאפ יבקש לבחור למי לשלוח.</p>
 
+        <label class="pref-label" id="pref-label">באיזה וואטסאפ לפתוח?</label>
+        <div class="segmented" role="radiogroup" aria-labelledby="pref-label">
+          <button type="button" role="radio" aria-checked="true" data-pref="ask">שאל אותי כל פעם</button>
+          <button type="button" role="radio" aria-checked="false" data-pref="regular">תמיד וואטסאפ רגיל</button>
+          <button type="button" role="radio" aria-checked="false" data-pref="business">תמיד וואטסאפ ביזנס</button>
+        </div>
+
         <div class="buttons">
-          <a class="btn primary" id="open-link" href="https://wa.me/" target="_blank" rel="noopener">
+          <button type="button" class="primary" id="open-link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4 11 13M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7A1.5 1.5 0 0 1 5.5 5.5H11"/></svg>
             <span>פתיחת הקישור</span>
-          </a>
+          </button>
           <button type="button" class="secondary" id="copy-link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
             <span>העתקת הקישור</span>
@@ -304,6 +397,18 @@
         </div>
       </section>
     </main>
+    <div class="chooser-backdrop" id="chooser-backdrop">
+      <div class="chooser" role="dialog" aria-modal="true" aria-labelledby="chooser-title">
+        <h2 id="chooser-title">באיזה וואטסאפ לפתוח?</h2>
+        <button type="button" class="primary big-choice" id="choose-regular">וואטסאפ רגיל</button>
+        <button type="button" class="primary big-choice" id="choose-business">וואטסאפ ביזנס</button>
+        <label class="remember" for="remember-choice">
+          <input type="checkbox" id="remember-choice" />
+          <span>זכור את הבחירה</span>
+        </label>
+        <button type="button" class="cancel" id="chooser-cancel">ביטול</button>
+      </div>
+    </div>
     <p class="sr-only" aria-live="polite" id="live"></p>
     <script>
       (function () {
@@ -337,11 +442,7 @@
           }
         }
 
-        document.getElementById("copy-date").addEventListener("click", function () {
-          copyText(hebrewDateEl.textContent, this);
-        });
 
-        
 /* ---------- 2. קישור wa.me ---------- */
         var phoneInput = document.getElementById("phone");
         var phoneWarn = document.getElementById("phone-warn");
@@ -350,6 +451,8 @@
         var linkNote = document.getElementById("link-note");
         var openLink = document.getElementById("open-link");
         var currentLink = "https://wa.me/";
+        var currentDigits = "";
+        var currentText = "";
 
         function updateLink() {
           var digits = phoneInput.value.replace(/\D/g, "").slice(0, 15);
@@ -357,11 +460,12 @@
           phoneWarn.classList.toggle("show", digits.charAt(0) === "0");
 
           var text = messageInput.value;
+          currentDigits = digits;
+          currentText = text;
           currentLink = "https://wa.me/" + digits;
           if (text) currentLink += "?text=" + encodeURIComponent(text);
 
           linkPreview.textContent = currentLink;
-          openLink.href = currentLink;
           linkNote.classList.toggle("show", digits === "" && text !== "");
         }
 
@@ -371,6 +475,79 @@
 
         document.getElementById("copy-link").addEventListener("click", function () {
           copyText(currentLink, this);
+        });
+
+        /* ---------- בחירת אפליקציית וואטסאפ ---------- */
+        var PACKAGES = { regular: "com.whatsapp", business: "com.whatsapp.w4b" };
+        var PREF_KEY = "wa-open-pref";
+        var pref = "ask";
+        try {
+          var saved = window.localStorage.getItem(PREF_KEY);
+          if (saved === "ask" || saved === "regular" || saved === "business") pref = saved;
+        } catch (e) { /* אחסון חסום — נשארים עם ברירת המחדל */ }
+
+        var prefButtons = document.querySelectorAll(".segmented button[data-pref]");
+        function renderPref() {
+          prefButtons.forEach(function (btn) {
+            btn.setAttribute("aria-checked", btn.getAttribute("data-pref") === pref ? "true" : "false");
+          });
+        }
+        function setPref(value) {
+          pref = value;
+          try { window.localStorage.setItem(PREF_KEY, value); } catch (e) {}
+          renderPref();
+        }
+        prefButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () { setPref(btn.getAttribute("data-pref")); });
+        });
+        renderPref();
+
+        function buildIntentUrl(packageName) {
+          var params = [];
+          if (currentDigits) params.push("phone=" + encodeURIComponent(currentDigits));
+          if (currentText) params.push("text=" + encodeURIComponent(currentText));
+          var url = "intent://send";
+          if (params.length) url += "?" + params.join("&");
+          url += "#Intent;scheme=whatsapp;package=" + packageName +
+                 ";S.browser_fallback_url=" + encodeURIComponent(currentLink) + ";end";
+          return url;
+        }
+
+        function openInApp(which) {
+          if (!/Android/i.test(navigator.userAgent)) {
+            window.open(currentLink, "_blank", "noopener");
+            return;
+          }
+          window.location.href = buildIntentUrl(PACKAGES[which]);
+        }
+
+        var backdrop = document.getElementById("chooser-backdrop");
+        var rememberBox = document.getElementById("remember-choice");
+        function showChooser() {
+          rememberBox.checked = false;
+          backdrop.classList.add("show");
+          document.getElementById("choose-regular").focus();
+        }
+        function hideChooser() { backdrop.classList.remove("show"); }
+
+        openLink.addEventListener("click", function () {
+          if (pref === "regular" || pref === "business") openInApp(pref);
+          else showChooser();
+        });
+
+        function choose(which) {
+          if (rememberBox.checked) setPref(which);
+          hideChooser();
+          openInApp(which);
+        }
+        document.getElementById("choose-regular").addEventListener("click", function () { choose("regular"); });
+        document.getElementById("choose-business").addEventListener("click", function () { choose("business"); });
+        document.getElementById("chooser-cancel").addEventListener("click", hideChooser);
+        backdrop.addEventListener("click", function (event) {
+          if (event.target === backdrop) hideChooser();
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") hideChooser();
         });
 
         
