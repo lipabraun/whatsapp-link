@@ -395,6 +395,12 @@
             <span>העתקת הקישור</span>
           </button>
         </div>
+        <div class="buttons">
+          <a class="btn secondary" id="open-regular" href="https://wa.me/">
+            <span>פתיחה רגילה (בלי בחירת אפליקציה)</span>
+          </a>
+        </div>
+        <p class="hint" style="margin-top:10px">אם פתיחה עם בחירת אפליקציה לא עובדת, הכפתור הזה פותח את הקישור כמו קודם, והמכשיר מחליט לאיזה וואטסאפ.</p>
       </section>
     </main>
     <div class="chooser-backdrop" id="chooser-backdrop">
@@ -450,6 +456,7 @@
         var linkPreview = document.getElementById("link-preview");
         var linkNote = document.getElementById("link-note");
         var openLink = document.getElementById("open-link");
+        var openRegular = document.getElementById("open-regular");
         var currentLink = "https://wa.me/";
         var currentDigits = "";
         var currentText = "";
@@ -466,6 +473,7 @@
           if (text) currentLink += "?text=" + encodeURIComponent(text);
 
           linkPreview.textContent = currentLink;
+          if (openRegular) openRegular.href = currentLink;
           linkNote.classList.toggle("show", digits === "" && text !== "");
         }
 
@@ -503,12 +511,12 @@
         renderPref();
 
         function buildIntentUrl(packageName) {
-          var params = [];
-          if (currentDigits) params.push("phone=" + encodeURIComponent(currentDigits));
-          if (currentText) params.push("text=" + encodeURIComponent(currentText));
-          var url = "intent://send";
-          if (params.length) url += "?" + params.join("&");
-          url += "#Intent;scheme=whatsapp;package=" + packageName +
+          /* אותו קישור רגיל שעובד, רק מכוון לאפליקציה שנבחרה:
+             אנדרואיד מרכיב מזה את הכתובת הרגילה של הקישור,
+             ומוסר אותה לאפליקציה המדויקת לפי החבילה שלה. */
+          var url = "intent://wa.me/" + currentDigits;
+          if (currentText) url += "?text=" + encodeURIComponent(currentText);
+          url += "#Intent;scheme=https;package=" + packageName +
                  ";S.browser_fallback_url=" + encodeURIComponent(currentLink) + ";end";
           return url;
         }
